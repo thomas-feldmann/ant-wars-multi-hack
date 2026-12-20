@@ -4,16 +4,16 @@ An official test cheat for my own game [Ant Wars](https://ant-wars.org/?ref=gith
 
 ![The menu in the game](screenshots/01_menu.webp)
 
-## It does not work on normal servers
+## Where it works
 
-- The Multi-Hack is a separate edition of the game with its own network version. Normal Ant Wars servers refuse the connection, and normal players cannot join its servers.
-- It works in single player, in matches you host with this edition, and on servers of this edition.
-- The server has the last word: with `-awnocheats`, all functions stay off for everybody.
-- There is no protection bypass in it and nothing that hides it. A permanent label on the screen shows that it is running.
+- On the official Ant Wars servers. Cheats are allowed there for testing, the scoreboard says so, and the server tries to catch you.
+- In single player and in matches you host with this edition. Normal players can join those as well.
+- On all other servers you can play, but the cheats stay off: the server has to allow them.
+- There is no protection bypass in it and nothing that hides it. A permanent label on your screen shows that it is running.
 
 ## Cheat detection
 
-Servers of this edition watch for cheats. Nobody is banned. Instead, a red message appears:
+The official servers watch for cheats. Nobody is banned. Instead, the player sees a red message:
 
 ![Red message after a detection](screenshots/notice_aim_lock.webp)
 
@@ -82,13 +82,13 @@ The files are also attached to the [release](https://github.com/thomas-feldmann/
 
 Linux: unpack the ZIP and start `AntWars.sh`, or make the AppImage executable and start it.
 
-**Own test server:** the same download is also the server.
+**Own server:** the same download is also the server.
 
 ```sh
 ./AntWars.sh -awheadlesshost -nullrhi -nosound -unattended -port=7777
 ```
 
-Others join with this edition and `-awjoin=ADDRESS:7777`. `aw.CheatDetection 0` in the server console turns the detection off.
+Others join with `-awjoin=ADDRESS:7777`. With `-awnocheats`, all cheats stay off for everybody. The detection only runs on the official servers and is not part of the download.
 
 ## Source
 

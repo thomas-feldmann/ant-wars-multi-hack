@@ -2,6 +2,7 @@
 
 #if AW_TEST_CHEATS
 #include "AWBuildInfo.h"
+#include "AWCheatDetection.h"
 #include "AWCombatState.h"
 #include "AWFonts.h"
 #include "AWGame.h"
@@ -344,8 +345,7 @@ bool AWTestCheats::Allowed(const UWorld* World)
 {
  if(!World)return false;
  if(World->GetNetMode()==NM_Standalone)return true;
- const auto* State=World->GetGameState<AAWCombatState>();
- return State && State->TestCheatsAllowed;
+ return World->GetNetMode()==NM_Client?AWCheatDetection::MultiHackAllowedBy(*World):AWCheatDetection::MultiHackAllowed();
 }
 
 void AWTestCheats::Tick(AAWAnt& Own,float DeltaTime)

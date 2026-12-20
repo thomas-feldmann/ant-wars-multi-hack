@@ -1,9 +1,9 @@
 // Test cheat for Ant Wars: aimbot, trigger bot, player overlay and movement helpers like the
 // "multihacks" of older shooters. It exists to test our own cheat detection.
 //
-// The code is only compiled into the separate cheat edition (build option
-// -ProjectDefine:AW_TEST_CHEATS=1). Two locks keep it away from normal matches:
-//  1. The cheat edition uses its own network protocol, so normal servers refuse the connection.
+// The code is only compiled into the separate cheat edition (build option -ProjectDefine:AW_TEST_CHEATS=1, see
+// AntWars.Build.cs). Two locks keep it away from normal matches:
+//  1. Normal releases do not contain it.
 //  2. In a network match nothing works unless the server allows it.
 #pragma once
 
