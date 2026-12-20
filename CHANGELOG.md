@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.7-multihack-3 (2026-12-20)
+
+- Aiming: silent aim, human aim, lead for slow projectiles, choice of the enemy
+- Display: glowing enemies, trails, flight paths, spectator list
+- Movement: anti-aim and fake lag
+- Abilities: dodge when hit, heal when low, ultimate on sight, melee up close
+- Profiles ("quiet", "everything") and functions on the number pad; settings are saved
+- The official servers now also look for silent aim, anti-aim, fake lag and automatic dodging, and no longer send enemies hidden behind walls
+
 ## 1.2.7-multihack-2 (2026-12-20)
 
 - Plays on the official Ant Wars servers. Cheats are allowed there and the server looks for them

@@ -21,6 +21,17 @@
 #include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/App.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Components/MeshComponent.h"
+#include "Engine/NetConnection.h"
+#include "EngineUtils.h"
+#include "GameFramework/GameStateBase.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "AWGrassSpear.h"
+#include "AWResinRocket.h"
+#include "AWSeekingFly.h"
 
 // Own namespace: the release build joins several source files, and these short names must not meet those of the game.
 namespace AWTestCheats
@@ -33,9 +44,11 @@ namespace AWTestCheats::Inner
 {
 enum ECheat : int32
 {
- Aimbot, AimKey, AimFov, AimSmooth, AimBone, AimWalls, AutoFire, TriggerBot, TriggerDelay,
- Boxes, Names, HealthBars, Distances, SnapLines, Skills, Radar, NoFlash, FovCircle, Crosshair, FieldOfView, SpeedMeter,
- BunnyHop, AutoStrafe, Speed, CheatCount
+ Profile,
+ Aimbot, AimKey, AimFov, AimSmooth, AimBone, AimPriority, AimWalls, SilentAim, AimHuman, AimLead, AutoFire, TriggerBot, TriggerDelay,
+ Boxes, Glow, Names, HealthBars, Distances, SnapLines, Trails, Paths, Skills, Radar, Spectators, NoFlash, FovCircle, Crosshair, FieldOfView, SpeedMeter,
+ BunnyHop, AutoStrafe, Speed, AntiAim, FakeLag,
+ AutoDodge, AutoHeal, AutoUltimate, AutoMelee, CheatCount
 };
 
 struct FCheatOption
@@ -51,22 +64,31 @@ struct FCheatOption
 
 const TCHAR* OnOff=TEXT("off|on");
 FCheatOption Options[CheatCount]={
+ {TEXT("profile"),TEXT("GENERAL"),TEXT("Profile"),TEXT("Profil"),0,0,2,1,TEXT("own|quiet|everything")},
  {TEXT("aimbot"),TEXT("AIM"),TEXT("Aimbot"),TEXT("Aimbot"),0,0,1,1,OnOff},
  {TEXT("aimkey"),TEXT("AIM"),TEXT("Active"),TEXT("Aktiv"),0,0,2,1,TEXT("while firing|Alt key|always")},
  {TEXT("aimfov"),TEXT("AIM"),TEXT("Field (degrees)"),TEXT("Bereich (Grad)"),30,2,180,2,nullptr},
  {TEXT("aimsmooth"),TEXT("AIM"),TEXT("Smoothing"),TEXT("Glättung"),1,1,30,1,nullptr},
  {TEXT("aimbone"),TEXT("AIM"),TEXT("Target"),TEXT("Ziel"),0,0,1,1,TEXT("head|body")},
+ {TEXT("aimpriority"),TEXT("AIM"),TEXT("Choose enemy"),TEXT("Gegnerwahl"),0,0,3,1,TEXT("crosshair|weakest|nearest|support")},
  {TEXT("aimwalls"),TEXT("AIM"),TEXT("Aim through walls"),TEXT("Durch Wände zielen"),0,0,1,1,OnOff},
+ {TEXT("silent"),TEXT("AIM"),TEXT("Silent aim"),TEXT("Silent Aim (Blick bleibt)"),0,0,1,1,OnOff},
+ {TEXT("human"),TEXT("AIM"),TEXT("Human aim"),TEXT("Menschliches Zielen"),0,0,1,1,OnOff},
+ {TEXT("lead"),TEXT("AIM"),TEXT("Lead slow shots"),TEXT("Vorhalten"),1,0,1,1,OnOff},
  {TEXT("autofire"),TEXT("AIM"),TEXT("Auto fire"),TEXT("Automatisch feuern"),0,0,1,1,OnOff},
  {TEXT("trigger"),TEXT("AIM"),TEXT("Trigger bot"),TEXT("Triggerbot"),0,0,1,1,OnOff},
  {TEXT("triggerdelay"),TEXT("AIM"),TEXT("Trigger delay (ms)"),TEXT("Trigger-Verzögerung (ms)"),0,0,300,10,nullptr},
  {TEXT("box"),TEXT("VISUALS"),TEXT("Boxes"),TEXT("Rahmen"),1,0,1,1,OnOff},
+ {TEXT("glow"),TEXT("VISUALS"),TEXT("Glowing enemies"),TEXT("Leuchtende Gegner"),0,0,1,1,OnOff},
  {TEXT("name"),TEXT("VISUALS"),TEXT("Name and class"),TEXT("Name und Klasse"),1,0,1,1,OnOff},
  {TEXT("health"),TEXT("VISUALS"),TEXT("Health"),TEXT("Leben"),1,0,1,1,OnOff},
  {TEXT("distance"),TEXT("VISUALS"),TEXT("Distance"),TEXT("Entfernung"),1,0,1,1,OnOff},
  {TEXT("lines"),TEXT("VISUALS"),TEXT("Lines to enemies"),TEXT("Linien zu Gegnern"),0,0,1,1,OnOff},
+ {TEXT("trails"),TEXT("VISUALS"),TEXT("Trails"),TEXT("Laufspuren"),0,0,1,1,OnOff},
+ {TEXT("paths"),TEXT("VISUALS"),TEXT("Flight paths"),TEXT("Flugbahnen"),0,0,1,1,OnOff},
  {TEXT("skills"),TEXT("VISUALS"),TEXT("Cooldowns and disguise"),TEXT("Abklingzeiten und Tarnung"),1,0,1,1,OnOff},
  {TEXT("radar"),TEXT("VISUALS"),TEXT("Radar with all enemies"),TEXT("Radar mit allen Gegnern"),1,0,1,1,OnOff},
+ {TEXT("spectators"),TEXT("VISUALS"),TEXT("Spectator list"),TEXT("Zuschauerliste"),0,0,1,1,OnOff},
  {TEXT("noflash"),TEXT("VISUALS"),TEXT("No flash"),TEXT("Keine Blendung"),0,0,1,1,OnOff},
  {TEXT("fovcircle"),TEXT("VISUALS"),TEXT("Show aim field"),TEXT("Zielbereich zeigen"),1,0,1,1,OnOff},
  {TEXT("crosshair"),TEXT("VISUALS"),TEXT("Fixed crosshair"),TEXT("Festes Fadenkreuz"),0,0,1,1,OnOff},
@@ -75,8 +97,15 @@ FCheatOption Options[CheatCount]={
  {TEXT("bhop"),TEXT("MOVEMENT"),TEXT("Bunny hop (hold jump)"),TEXT("Bunnyhop (Sprung halten)"),0,0,1,1,OnOff},
  {TEXT("strafe"),TEXT("MOVEMENT"),TEXT("Auto strafe"),TEXT("Automatisches Strafen"),0,0,1,1,OnOff},
  {TEXT("speed"),TEXT("MOVEMENT"),TEXT("Speed hack (percent)"),TEXT("Schneller laufen (Prozent)"),100,100,300,10,nullptr},
+ {TEXT("antiaim"),TEXT("MOVEMENT"),TEXT("Anti-aim"),TEXT("Anti-Aim"),0,0,2,1,TEXT("off|spin|jitter")},
+ {TEXT("fakelag"),TEXT("MOVEMENT"),TEXT("Fake lag (ms)"),TEXT("Fake Lag (ms)"),0,0,400,20,nullptr},
+ {TEXT("autododge"),TEXT("SKILLS"),TEXT("Dodge when hit"),TEXT("Ausweichen bei Treffer"),0,0,1,1,OnOff},
+ {TEXT("autoheal"),TEXT("SKILLS"),TEXT("Heal when low"),TEXT("Heilen bei wenig Leben"),0,0,1,1,OnOff},
+ {TEXT("autoult"),TEXT("SKILLS"),TEXT("Ultimate on sight"),TEXT("Ultimate bei Sicht"),0,0,1,1,OnOff},
+ {TEXT("automelee"),TEXT("SKILLS"),TEXT("Melee up close"),TEXT("Nahkampf in Reichweite"),0,0,1,1,OnOff},
 };
 
+int32 HotKeys[CheatCount];   // number pad key of each function, -1 for none
 bool MenuOpen=false, Panic=false, Firing=false, HeldJump=false;
 int32 Row=0;
 double OnTargetSince=-1.;
@@ -99,6 +128,8 @@ void SetOptions(const FString& List)
 }
 
 // Automated tests: -awcheats=aimbot=1,aimkey=2,speed=150
+void LoadSettings();
+
 void ReadCommandLine()
 {
  static bool Done=false;
@@ -106,7 +137,9 @@ void ReadCommandLine()
  Done=true;
  for(FCheatOption& Option:Options)Option.Default=Option.Value;
  FString List;
+ for(int32& Key:HotKeys)Key=-1;
  if(FParse::Value(FCommandLine::Get(),TEXT("awcheats="),List,false))SetOptions(List);
+ else if(!FApp::IsUnattended())LoadSettings();
 }
 
 bool IsEnemy(const AAWAnt& Own,const AAWAnt* Other)
@@ -142,65 +175,23 @@ void SetFiring(AAWAnt& Own,bool Wanted)
  }
 }
 
+void RemoveGlow();
+bool NetworkActive=false;       // set while the cheats work, see AWTestCheatsNetwork.inl
+bool SilentTarget=false;        // the view the server gets differs from the own one
+
 void Release(AAWAnt& Own)
 {
  SetFiring(Own,false);
  AimTarget.Reset();
  OnTargetSince=-1.;
  Own.CustomTimeDilation=1.f;
+ SilentTarget=false;
+ NetworkActive=false;
+ RemoveGlow();
  if(LockedCamera.IsValid()){LockedCamera->UnlockFOV();LockedCamera.Reset();}
 }
 
-void TickAim(AAWAnt& Own,APlayerController& PC,const AAWGame& Game,float Dt)
-{
- FVector Eye;FRotator View;
- PC.GetPlayerViewPoint(Eye,View);
- View=PC.GetControlRotation();
- const bool KeyDown=Options[AimKey].Value<.5f?PC.IsInputKeyDown(UAWInput::ForPawn(Own)?UAWInput::ForPawn(Own)->Key(EAWControl::Attack):EKeys::LeftMouseButton):
-  Options[AimKey].Value<1.5f?PC.IsInputKeyDown(EKeys::LeftAlt):true;
- AAWAnt* Best=nullptr;
- bool BestVisible=false;
- if(On(Aimbot) && (KeyDown || On(AutoFire))){
-  double BestAngle=Options[AimFov].Value*.5;
-  for(AAWAnt* Enemy:Game.Ants){
-   if(!IsEnemy(Own,Enemy))continue;
-   const FVector At=AimPoint(*Enemy);
-   double Off=Angle(At-Eye,View.Vector());
-   if(Enemy==AimTarget.Get())Off*=.6;   // keep the current target unless another one is clearly closer
-   if(Off>=BestAngle)continue;
-   const bool Seen=Visible(Own,*Enemy,Eye,At);
-   if(!Seen && !On(AimWalls))continue;
-   Best=Enemy;BestAngle=Off;BestVisible=Seen;
-  }
- }
- AimTarget=Best;
- if(Best){
-  const FRotator Wanted=(AimPoint(*Best)-Eye).Rotation();
-  const FRotator Delta=(Wanted-View).GetNormalized();
-  const float Part=Options[AimSmooth].Value<=1.f?1.f:FMath::Clamp(Dt*60.f/Options[AimSmooth].Value,0.f,1.f);
-  View.Yaw+=Delta.Yaw*Part;
-  View.Pitch=FMath::ClampAngle(View.Pitch+Delta.Pitch*Part,-88.f,88.f);
-  View.Roll=0.f;
-  PC.SetControlRotation(View);
- }
- bool Fire=On(AutoFire) && Best && BestVisible && Angle(AimPoint(*Best)-Eye,View.Vector())<1.5;
- if(On(TriggerBot)){
-  bool OnTarget=false;
-  for(const AAWAnt* Enemy:Game.Ants){
-   if(!IsEnemy(Own,Enemy))continue;
-   const FVector Body=Enemy->GetActorLocation();
-   const double Along=FVector::DotProduct(Body-Eye,View.Vector());
-   if(Along<=0.)continue;
-   const double Miss=FVector::Dist(Eye+View.Vector()*Along,Body);
-   if(Miss<Enemy->GetCapsuleComponent()->GetScaledCapsuleRadius() && Visible(Own,*Enemy,Eye,Body)){OnTarget=true;break;}
-  }
-  const double Now=FPlatformTime::Seconds();
-  if(!OnTarget)OnTargetSince=-1.;
-  else if(OnTargetSince<0.)OnTargetSince=Now;
-  Fire|=OnTarget && (Now-OnTargetSince)*1000.>=Options[TriggerDelay].Value;
- }
- if(On(AutoFire) || On(TriggerBot) || Firing)SetFiring(Own,Fire);
-}
+#include "AWTestCheatsAim.inl"
 
 void TickMovement(AAWAnt& Own,APlayerController& PC,float Dt)
 {
@@ -227,7 +218,9 @@ FString ValueText(const FCheatOption& Option)
  const int32 Index=FMath::RoundToInt(Option.Value);
  if(!Names.IsValidIndex(Index))return FString();
  static const TMap<FString,FString> German={{TEXT("off"),TEXT("aus")},{TEXT("on"),TEXT("an")},{TEXT("head"),TEXT("Kopf")},{TEXT("body"),TEXT("Körper")},
-  {TEXT("while firing"),TEXT("beim Schießen")},{TEXT("Alt key"),TEXT("Alt-Taste")},{TEXT("always"),TEXT("immer")}};
+  {TEXT("while firing"),TEXT("beim Schießen")},{TEXT("Alt key"),TEXT("Alt-Taste")},{TEXT("always"),TEXT("immer")},
+  {TEXT("own"),TEXT("eigenes")},{TEXT("quiet"),TEXT("unauffällig")},{TEXT("everything"),TEXT("alles")},{TEXT("crosshair"),TEXT("am Fadenkreuz")},
+  {TEXT("weakest"),TEXT("schwächster")},{TEXT("nearest"),TEXT("nächster")},{TEXT("support"),TEXT("Heiler zuerst")},{TEXT("spin"),TEXT("drehen")},{TEXT("jitter"),TEXT("zucken")}};
  const FString* Translated=AWLanguage::German()?German.Find(Names[Index]):nullptr;
  return Translated?*Translated:Names[Index];
 }
@@ -312,13 +305,24 @@ void DrawRadar(const FPainter& P,const AAWAnt& Own,const AAWGame& Game,float Yaw
  }
 }
 
+#include "AWTestCheatsVisuals.inl"
+
+FString GroupTitle(const TCHAR* Group)
+{
+ if(!AWLanguage::German())return Group;
+ static const TMap<FString,FString> Titles={{TEXT("GENERAL"),TEXT("ALLGEMEIN")},{TEXT("AIM"),TEXT("ZIELEN")},{TEXT("VISUALS"),TEXT("ANZEIGEN")},
+  {TEXT("MOVEMENT"),TEXT("BEWEGUNG")},{TEXT("SKILLS"),TEXT("FÄHIGKEITEN")}};
+ const FString* Found=Titles.Find(Group);
+ return Found?*Found:FString(Group);
+}
+
 void DrawMenu(const FPainter& P)
 {
  const bool German=AWLanguage::German();
- const float X=P.Canvas.SizeX-410*P.S,W=385*P.S,RowHeight=21*P.S;
- float Y=70*P.S;
- P.HUD.DrawRect(FLinearColor(.02f,.02f,.03f,.92f),X,Y,W,RowHeight*(CheatCount+6));
- P.Frame(X,Y,W,RowHeight*(CheatCount+6),Accent);
+ const float X=P.Canvas.SizeX-410*P.S,W=385*P.S,RowHeight=FMath::Min(21*P.S,(P.Canvas.SizeY-60*P.S)/(CheatCount+10));   // all rows have to fit
+ float Y=24*P.S;
+ P.HUD.DrawRect(FLinearColor(.02f,.02f,.03f,.92f),X,Y,W,RowHeight*(CheatCount+9));
+ P.Frame(X,Y,W,RowHeight*(CheatCount+9),Accent);
  P.Label(TEXT("ANT WARS MULTI-HACK"),X+12*P.S,Y+6*P.S,Accent,1.f);
  Y+=RowHeight*1.6f;
  const TCHAR* Group=nullptr;
@@ -326,18 +330,28 @@ void DrawMenu(const FPainter& P)
   const auto& Option=Options[Index];
   if(!Group || FCString::Strcmp(Group,Option.Group)){
    Group=Option.Group;
-   P.Label(Group,X+12*P.S,Y,Accent,.8f);
+   P.Label(GroupTitle(Group),X+12*P.S,Y,Accent,.8f);
    Y+=RowHeight;
   }
   if(Index==Row)P.HUD.DrawRect(FLinearColor(1.f,.55f,.1f,.25f),X+6*P.S,Y-2*P.S,W-12*P.S,RowHeight);
   const bool Active=Option.Choices==OnOff?Option.Value>0.f:Option.Value!=Option.Default;
   P.Label(German?Option.German:Option.English,X+22*P.S,Y,Index==Row?White:FLinearColor(.75f,.75f,.75f),.8f);
   P.Label(ValueText(Option),X+255*P.S,Y,Active?Seen:White,.8f);
+  if(HotKeys[Index]>=0)P.Label(FString::Printf(TEXT("[%d]"),HotKeys[Index]),X+355*P.S,Y,Accent,.8f);
   Y+=RowHeight;
  }
  P.Label(German?TEXT("Pfeiltasten: wählen und ändern · Einfg: Menü · Entf: alles aus/an"):
-                TEXT("Arrow keys: select and change · Ins: menu · Del: all off/on"),X+12*P.S,Y+6*P.S,White,.7f);
+                TEXT("Arrow keys: select and change · Ins: menu · Del: all off/on"),X+12*P.S,Y+3*P.S,White,.7f);
+ P.Label(German?TEXT("Ziffernblock 0–9: Taste für die gewählte Funktion festlegen"):
+                TEXT("Number pad 0-9: set the key for the selected function"),X+12*P.S,Y+RowHeight,White,.7f);
 }
+}
+
+#include "AWTestCheatsNetwork.inl"
+
+namespace AWTestCheats::Inner
+{
+#include "AWTestCheatsProfiles.inl"
 }
 
 
@@ -361,6 +375,10 @@ void AWTestCheats::Tick(AAWAnt& Own,float DeltaTime)
  const float Dt=Own.GetWorld()->GetDeltaSeconds();
  TickAim(Own,*PC,*Game,Dt);
  TickMovement(Own,*PC,Dt);
+ TickSkills(Own,*PC,*Game);
+ TickNetwork(Own);
+ TickGlow(Own,*Game,*PC);
+ TickTrails(Own,*Game);
  if(On(NoFlash))Own.DazzleTime=0.f;
  if(auto* Camera=PC->PlayerCameraManager.Get()){
   if(Options[FieldOfView].Value>=60.f && !Own.Scoped && !Own.Binoculars){Camera->SetFOV(Options[FieldOfView].Value);LockedCamera=Camera;}
@@ -382,6 +400,10 @@ void AWTestCheats::Draw(AAWHUD& HUD,UCanvas& Canvas,AAWAnt& Own)
  P.Label((German?TEXT("MULTI-HACK · Einfg: Menü · "):TEXT("MULTI-HACK · Ins: menu · "))+AWBuildInfo::Label(),24*P.S,Canvas.SizeY*.3f,Accent,.75f);
  if(!Panic && Own.Health>0.f && Own.RespawnTime<=0.f && !Own.SelectionMenuOpen()){
   DrawEnemies(P,Own,*Game,*PC);
+  DrawTrails(P,Own,*Game,*PC);
+  DrawPaths(P,Own,*Game,*PC);
+  DrawNetwork(P,Own,*PC);
+  if(On(Spectators))DrawSpectators(P,Own);
   if(On(Radar))DrawRadar(P,Own,*Game,PC->GetControlRotation().Yaw);
   const float X=Canvas.SizeX*.5f,Y=Canvas.SizeY*.5f;
   if(On(Aimbot) && On(FovCircle) && PC->PlayerCameraManager && Options[AimFov].Value<150.f){
@@ -401,16 +423,21 @@ void AWTestCheats::Draw(AAWHUD& HUD,UCanvas& Canvas,AAWAnt& Own)
 bool AWTestCheats::InputKey(UWorld* World,const FInputKeyEventArgs& Event)
 {
  if(Event.Event!=IE_Pressed && Event.Event!=IE_Repeat)return false;
- if(Event.Key==EKeys::Insert){if(Event.Event==IE_Pressed)MenuOpen=!MenuOpen;return true;}
+ if(Event.Key==EKeys::Insert){if(Event.Event==IE_Pressed){MenuOpen=!MenuOpen;if(!MenuOpen)SaveSettings();}return true;}
  if(Event.Key==EKeys::Delete){if(Event.Event==IE_Pressed)Panic=!Panic;return true;}
- if(!MenuOpen || !Allowed(World))return false;
+ if(!Allowed(World))return false;
+ static const FKey Pad[]={EKeys::NumPadZero,EKeys::NumPadOne,EKeys::NumPadTwo,EKeys::NumPadThree,EKeys::NumPadFour,
+                          EKeys::NumPadFive,EKeys::NumPadSix,EKeys::NumPadSeven,EKeys::NumPadEight,EKeys::NumPadNine};
+ for(int32 Digit=0;Digit<10;++Digit)if(Event.Key==Pad[Digit]){
+  if(MenuOpen){if(Event.Event==IE_Pressed)BindKey(Row,Digit);return true;}
+  for(int32 Index=0;Index<CheatCount;++Index)if(HotKeys[Index]==Digit){if(Event.Event==IE_Pressed)Toggle(Index);return true;}
+  return false;
+ }
+ if(!MenuOpen)return false;
  if(Event.Key==EKeys::Up){Row=(Row+CheatCount-1)%CheatCount;return true;}
  if(Event.Key==EKeys::Down){Row=(Row+1)%CheatCount;return true;}
  if(Event.Key!=EKeys::Left && Event.Key!=EKeys::Right)return false;
- auto& Option=Options[Row];
- float Value=Option.Value+(Event.Key==EKeys::Right?1.f:-1.f)*Option.Step;
- if(Option.Choices)Value=Value>Option.Maximum?Option.Minimum:Value<Option.Minimum?Option.Maximum:Value;   // names wrap around
- Option.Value=FMath::Clamp(Value,Option.Minimum,Option.Maximum);
+ Change(Row,Event.Key==EKeys::Right?1.f:-1.f);
  return true;
 }
 #endif
