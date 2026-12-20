@@ -108,11 +108,7 @@ Insert opens the menu, the arrow keys select and change, Delete turns everything
 
 ## Download
 
-- [Linux ZIP](https://ant-wars.org/downloads/editions/2026-12-20-3/Ant-Wars-Multi-Hack-Linux.zip) (1483 MiB)
-- [Linux AppImage](https://ant-wars.org/downloads/editions/2026-12-20-3/Ant-Wars-Multi-Hack-Linux-x86_64.AppImage) (1466 MiB)
-- [SHA-256 checksums](https://ant-wars.org/downloads/editions/2026-12-20-3/SHA256SUMS.txt)
-
-The files are also attached to the [release](https://github.com/thomas-feldmann/ant-wars-multi-hack/releases/latest). Linux x86-64 with Vulkan; there is no Windows or macOS build yet.
+The Multi-Hack is available only on the [Ant Wars homepage](https://ant-wars.org/multi-hack.html?ref=github), not on GitHub: Linux ZIP and AppImage, about 1.5 GB each, with SHA-256 checksums. Linux x86-64 with Vulkan; there is no Windows or macOS build yet.
 
 Linux: unpack the ZIP and start `AntWars.sh`, or make the AppImage executable and start it.
 
