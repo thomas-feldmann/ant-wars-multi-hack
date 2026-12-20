@@ -2,6 +2,7 @@
 
 ## 2026-12-20
 
+- README: every function is described in detail, with its setting, default value and whether the cheat detection finds it
 - The download is now only on the Ant Wars homepage, no longer attached to the releases
 
 ## 1.2.7-multihack-3 (2026-12-20)
