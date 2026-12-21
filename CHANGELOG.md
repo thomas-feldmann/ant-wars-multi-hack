@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- README: under Functions, each function now has its own heading with the picture across the full width and the description below it, instead of a table
+
 ## 2026-12-20
 
 - README: every function is described in detail, with its setting, default value and whether the cheat detection finds it
