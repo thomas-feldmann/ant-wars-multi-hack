@@ -494,7 +494,7 @@ In the menu, select a function and press 0 to 9 on the number pad to put it on t
 
 ## Download
 
-The Multi-Hack is available only on the [Ant Wars homepage](https://ant-wars.org/multi-hack.html?ref=github), not on GitHub: Linux ZIP and AppImage, about 1.5 GB each, with SHA-256 checksums. Linux x86-64 with Vulkan; there is no Windows or macOS build yet.
+The Multi-Hack is available only on the [Ant Wars homepage](https://ant-wars.org/multi-hack.html?ref=github), not on GitHub: Linux ZIP and AppImage, about 1 GB each, with SHA-256 checksums. Linux x86-64 with Vulkan; there is no Windows or macOS build yet.
 
 Linux: unpack the ZIP and start `AntWars.sh`, or make the AppImage executable and start it.
 

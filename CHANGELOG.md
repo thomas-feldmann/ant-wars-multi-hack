@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.8-multihack (2026-12-22)
+
+- The download is a third smaller: about 1 GB instead of 1.5 GB
+- Unfinished maps and hidden classes are no longer included
+
 ## 2026-12-22
 
 - README: new section "My part" about who did what
