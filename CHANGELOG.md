@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- README: new section "My part" about who did what
+
 ## 2026-12-21
 
 - README: under Functions, each function now has its own heading with the picture across the full width and the description below it, instead of a table

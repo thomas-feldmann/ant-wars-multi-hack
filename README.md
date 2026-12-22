@@ -4,6 +4,18 @@ An official test cheat for my own game [Ant Wars](https://ant-wars.org/?ref=gith
 
 ![The menu in the game](screenshots/01_menu.webp)
 
+## My part
+
+I am Thomas Feldmann and I lead Ant Wars: game design, production, quality and operations. I do not write the code myself. Claude Code wrote it, based on my decisions. For the Multi-Hack, these were mine:
+
+- **The idea:** build the cheat and the protection against it for my own game, instead of adding third-party anti-cheat software.
+- **The rules:** nobody is banned. The player gets a red message, and the other players see it too.
+- **The scope:** which functions the cheat has, and that it runs on the official servers, so that the detection meets real opponents.
+- **Checks:** I try it in the game and decide what is published.
+- **Operations:** I run the public game servers, the website and the download on my own infrastructure.
+
+More about how I work: [My role](https://ant-wars.org/role.html?ref=github)
+
 ## Where it works
 
 - On the official Ant Wars servers. Cheats are allowed there for testing, the scoreboard says so, and the server tries to catch you.
@@ -498,6 +510,6 @@ Others join with `-awjoin=ADDRESS:7777`. With `-awnocheats`, all cheats stay off
 
 [`source`](source) contains the code of the Multi-Hack itself. The game and the detection are not open source, so you cannot build it from this repository alone.
 
-The code in `source` is under the [MIT License](LICENSE). The game, its name and the screenshots are not. The code was written with Claude Code.
+The code in `source` is under the [MIT License](LICENSE). The game, its name and the screenshots are not.
 
 Please do not use it as a template for cheats in other games.
