@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.10-multihack (2026-12-23)
+
+- Works with Ant Wars 1.2.10-beta. Older versions of the Multi-Hack can no longer join the servers
+- Includes the new voice chat: hold the left Alt key and talk
+
 ## 1.2.8-multihack (2026-12-22)
 
 - The download is a third smaller: about 1 GB instead of 1.5 GB
