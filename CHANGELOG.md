@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.11-multihack (2026-12-23)
+
+- Works with Ant Wars 1.2.11-beta. Older versions of the Multi-Hack can no longer join the servers
+- Includes groups, emotes and sprays
+
 ## 1.2.10-multihack (2026-12-23)
 
 - Works with Ant Wars 1.2.10-beta. Older versions of the Multi-Hack can no longer join the servers
